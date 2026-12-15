@@ -8,7 +8,7 @@
     - name: "Get PUBLIC_IP"
       ansible.builtin.uri:
         url: https://api.ipify.org
-        return_content: yes
+        return_content: true
       register: public_ip_response
     - name: "Set PUBLIC_IP fact"
       ansible.builtin.set_fact:
@@ -75,4 +75,3 @@
       fetches the client_secret) or jupyterhub_iam_client_secret
       (pre-registered client, as IAM_CLIENT_SECRET in setup-snj.sh).
   when: jupyterhub_run | bool
-
