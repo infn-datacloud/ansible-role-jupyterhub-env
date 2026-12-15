@@ -52,6 +52,21 @@
     _iam_client_info: "{{ _iam_update.json | default(_iam_client_get.json) }}"
   no_log: true
 
+# The next tasks run with no_log, so a missing client_secret would surface as a
+# censored failure: check it here and report only non-secret details.
+- name: Check that IAM returned a client_secret
+  ansible.builtin.assert:
+    that:
+      - _iam_client_info.client_secret | default('', true) | length > 0
+    fail_msg: >-
+      IAM returned no client_secret for client {{ jupyterhub_iam_client_id }}.
+      Source: {{ 'PUT (HTTP ' ~ _iam_update.status ~ ')' if _iam_update.json is defined
+      else 'GET (HTTP ' ~ _iam_client_get.status ~ ')' }};
+      token_endpoint_auth_method={{ _iam_client_info.token_endpoint_auth_method | default('n/a') }};
+      keys in GET: {{ _iam_client_get.json | list | sort | join(', ') }};
+      keys in PUT: {{ (_iam_update.json | list | sort | join(', ')) if _iam_update.json is defined else 'PUT skipped' }}.
+    quiet: true
+
 - name: Persist IAM client_secret as Docker secret
   ansible.builtin.copy:
     content: "{{ _iam_client_info.client_secret }}"
