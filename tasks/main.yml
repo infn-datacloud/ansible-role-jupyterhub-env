@@ -13,6 +13,20 @@
       {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
     success_msg: "Supported OS: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}."
 
+# The compose file mounts secrets/iam_client_secret unconditionally: without it
+# 'docker compose up' would fail with an obscure error.
+- name: Validate the IAM client configuration (deploy only)
+  ansible.builtin.assert:
+    that:
+      - jupyterhub_iam_client_id | length > 0
+      - jupyterhub_iam_client_secret | length > 0
+    fail_msg: >-
+      An IAM client is required to run the stack: set jupyterhub_iam_client_id
+      and jupyterhub_iam_client_secret (from the orchestrator, the
+      client_secret property of the tosca.nodes.indigo.iam.client node).
+    quiet: true
+  when: jupyterhub_run | bool
+
 - name: Set Facts
   ansible.builtin.include_tasks: set-facts.yml
   when: jupyterhub_dns_name | length == 0

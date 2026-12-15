@@ -42,8 +42,8 @@ ansible-galaxy collection install -r requirements.yml
 | `jupyterhub_cert_manager_type` | `self-signed` | `self-signed` / `letsencrypt-staging` / `letsencrypt-prod` |
 | `jupyterhub_contact_email` | `""` | ACME email (required for Let's Encrypt) |
 | `jupyterhub_iam_url` | `https://iam.cloud.infn.it/` | IAM issuer |
-| `jupyterhub_iam_client_id` / `_token` | `""` | IAM client + registration access token |
-| `jupyterhub_iam_client_secret` | `""` | client_secret of a pre-registered client (alternative to `_token`) |
+| `jupyterhub_iam_client_id` / `_client_secret` | `""` | IAM client (required to run the stack) |
+| `jupyterhub_iam_token` | `""` | registration access token: if set, the role registers the redirect_uris |
 | `jupyterhub_iam_groups` / `_admin_groups` | `""` | allowed / admin groups |
 | `jupyterhub_hub_image` | `…/jhub-singlenode:2.3.0` | Hub image |
 | `jupyterhub_images` | `…/jlab-base:2.3.0` | single-user images (CSV) |
@@ -64,6 +64,7 @@ Full list and validation in `defaults/main.yml` and `meta/argument_specs.yml`.
         jupyterhub_cert_manager_type: self-signed
         jupyterhub_contact_email: "admin@infn.it"
         jupyterhub_iam_client_id: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+        jupyterhub_iam_client_secret: "xxx..."
         jupyterhub_iam_token: "xxx..."
         jupyterhub_iam_subject: "xxxxxxxx-xxxx-..."
         jupyterhub_iam_groups: "users/ai-infn"
@@ -71,6 +72,11 @@ Full list and validation in `defaults/main.yml` and `meta/argument_specs.yml`.
 ```
 ## Operational notes
 s
+- **IAM client secret**: since IAM 1.14 the client_secret is returned only when
+  the client is created, never by GET/PUT on the registration endpoint. The role
+  therefore takes it from `jupyterhub_iam_client_secret`; with the TOSCA
+  templates the orchestrator passes it (`client_secret` property of the
+  `tosca.nodes.indigo.iam.client` node).
 - **IAM client**: requires the registration of following redirect_uris:
   `https://<DNS>/hub/oauth_callback` and, if monitoring is enabled,
   `https://<DNS>/grafana/login/generic_oauth`. 

@@ -1,8 +1,10 @@
 ---
 # =============================================================================
-# tasks/iam-client.yml — register the redirect_uris on the IAM client and store
-# the client_secret as a Docker secret (iam_client_secret); configure-compose
-# reads it back from the file for the Grafana .env.
+# tasks/iam-client.yml — register the redirect_uris on the IAM client through
+# its registration access token.
+# Since IAM 1.14 GET/PUT on the registration endpoint no longer return the
+# client_secret (shown only at creation, then stored hashed): the secret comes
+# from jupyterhub_iam_client_secret (secrets.yml), passed by the orchestrator.
 # =============================================================================
 
 - name: Retrieve IAM OpenID configuration
@@ -51,31 +53,6 @@
   ansible.builtin.set_fact:
     _iam_client_info: "{{ _iam_update.json | default(_iam_client_get.json) }}"
   no_log: true
-
-# The next tasks run with no_log, so a missing client_secret would surface as a
-# censored failure: check it here and report only non-secret details.
-- name: Check that IAM returned a client_secret
-  ansible.builtin.assert:
-    that:
-      - _iam_client_info.client_secret | default('', true) | length > 0
-    fail_msg: >-
-      IAM returned no client_secret for client {{ jupyterhub_iam_client_id }}.
-      Source: {{ 'PUT (HTTP ' ~ _iam_update.status ~ ')' if _iam_update.json is defined
-      else 'GET (HTTP ' ~ _iam_client_get.status ~ ')' }};
-      token_endpoint_auth_method={{ _iam_client_info.token_endpoint_auth_method | default('n/a') }};
-      keys in GET: {{ _iam_client_get.json | list | sort | join(', ') }};
-      keys in PUT: {{ (_iam_update.json | list | sort | join(', ')) if _iam_update.json is defined else 'PUT skipped' }}.
-    quiet: true
-
-- name: Persist IAM client_secret as Docker secret
-  ansible.builtin.copy:
-    content: "{{ _iam_client_info.client_secret }}"
-    dest: "{{ jupyterhub_secrets_dir }}/iam_client_secret"
-    owner: root
-    group: root
-    mode: "0600"
-  no_log: true
-  notify: restart jupyterhub
 
 - name: Save IAM client info locally
   ansible.builtin.copy:

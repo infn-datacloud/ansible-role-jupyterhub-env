@@ -61,17 +61,3 @@
     that:
       - not (jupyterhub_cert_manager_type.startswith('letsencrypt')) or (jupyterhub_contact_email | length > 0)
     fail_msg: "With Let's Encrypt certificates jupyterhub_contact_email is required."
-
-# The compose file mounts secrets/iam_client_secret unconditionally: without a
-# way to obtain it, 'docker compose up' would fail with an obscure error.
-- name: Validate the IAM client configuration (deploy only)
-  ansible.builtin.assert:
-    that:
-      - jupyterhub_iam_client_id | length > 0
-      - (jupyterhub_iam_token | length > 0) or (jupyterhub_iam_client_secret | length > 0)
-    fail_msg: >-
-      An IAM client is required to run the stack: set jupyterhub_iam_client_id
-      plus either jupyterhub_iam_token (the role registers the redirect_uris and
-      fetches the client_secret) or jupyterhub_iam_client_secret
-      (pre-registered client, as IAM_CLIENT_SECRET in setup-snj.sh).
-  when: jupyterhub_run | bool

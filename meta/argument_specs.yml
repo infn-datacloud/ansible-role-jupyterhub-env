@@ -88,19 +88,21 @@ argument_specs:
       jupyterhub_iam_client_id:
         type: str
         default: ""
-        description: client_id of the IAM client to update with the redirect_uris.
+        description: client_id of the IAM client (required when jupyterhub_run).
 
       jupyterhub_iam_token:
         type: str
         default: ""
-        description: Registration access token of the IAM client.
+        description: >-
+          Registration access token of the IAM client; when set, the role
+          registers the redirect_uris on the client.
 
       jupyterhub_iam_client_secret:
         type: str
         default: ""
         description: >-
-          client_secret of a pre-registered IAM client; alternative to
-          jupyterhub_iam_token. If both are set, the value returned by IAM wins.
+          client_secret of the IAM client (required when jupyterhub_run). IAM
+          returns it only at client creation: the orchestrator passes it in.
 
       jupyterhub_image_tag:
         type: str

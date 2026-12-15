@@ -54,13 +54,13 @@ jupyterhub_iam_url: "https://iam.cloud.infn.it/"
 jupyterhub_iam_subject: ""
 jupyterhub_iam_groups: ""
 jupyterhub_iam_admin_groups: ""
-# client_id + registration access token (to register the redirect_uris).
+# client_id + client_secret: required to run the stack. IAM returns the secret
+# only at client creation, so it must be passed in (the orchestrator does).
 jupyterhub_iam_client_id: ""
-jupyterhub_iam_token: ""
-# Alternative to the registration token: client_secret of a pre-registered
-# client (as IAM_CLIENT_SECRET in setup-snj.sh). If both are set, the value
-# returned by IAM via the registration token wins.
 jupyterhub_iam_client_secret: ""
+# Registration access token: when set, the role registers the redirect_uris on
+# the client; when empty, they must be registered by hand.
+jupyterhub_iam_token: ""
 
 # ---------- Network / TLS -----------------------------------------------------
 jupyterhub_dns_name: ""
