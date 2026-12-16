@@ -46,6 +46,9 @@ services:
       - OAUTH_GROUPS=${IAM_GROUPS}
       - ADMIN_OAUTH_GROUPS=${IAM_ADMIN_GROUPS}
       - OAUTH_SUB=${IAM_SUBJECT}
+      # INFN Cloud IAM does not put "groups" in the userinfo: the Hub reads the
+      # groups from the wlcg.groups claim of the access token instead.
+      - WLCG_GROUPS_COMPAT=true
       - IAM_CLIENT_ID=${IAM_CLIENT_ID}
       - IAM_CLIENT_SECRET_FILE=/run/secrets/iam_client_secret
       - JUPYTERHUB_CRYPT_KEY_FILE=/run/secrets/jupyterhub_crypt_key
