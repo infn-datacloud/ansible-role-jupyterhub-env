@@ -37,6 +37,7 @@ ansible-galaxy collection install -r requirements.yml
 
 | Variable | Default | Description |
 |----------|---------|-------------|
+| `jupyterhub_upgrade_os` | `true` | `apt dist-upgrade` at the start of the role |
 | `jupyterhub_dns_name` | `""` | Public FQDN; if empty, derived as `<public_ip>.<base_dns_name>` |
 | `jupyterhub_cert_manager_type` | `self-signed` | `self-signed` / `letsencrypt-staging` / `letsencrypt-prod` |
 | `jupyterhub_contact_email` | `""` | ACME email (required for Let's Encrypt) |

@@ -38,6 +38,14 @@
     quiet: true
   when: jupyterhub_cert_manager_type.startswith('letsencrypt')
 
+- name: Upgrade all OS packages
+  ansible.builtin.apt:
+    upgrade: dist
+    update_cache: true
+    lock_timeout: 600
+  when: jupyterhub_upgrade_os | bool
+  tags: [upgrade]
+
 - name: Derive public IP and DNS name
   ansible.builtin.include_tasks: set-facts.yml
   when: jupyterhub_dns_name | length == 0

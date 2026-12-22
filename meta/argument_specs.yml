@@ -6,6 +6,11 @@ argument_specs:
       - Traefik TLS ingress, configurable-http-proxy, JupyterHub (DockerSpawner)
         and Prometheus/Grafana monitoring in one Docker Compose project.
     options:
+      jupyterhub_upgrade_os:
+        type: bool
+        default: true
+        description: Run apt dist-upgrade at the start of the role.
+
       jupyterhub_install_docker:
         type: bool
         default: true
@@ -65,12 +70,12 @@ argument_specs:
 
       jupyterhub_http_proxy_image:
         type: str
-        default: jupyterhub/configurable-http-proxy:5.1.0
+        default: jupyterhub/configurable-http-proxy:5.4.0
         description: configurable-http-proxy image.
 
       jupyterhub_traefik_image:
         type: str
-        default: traefik:v3.7.5
+        default: traefik:v3.8.3
         description: Traefik image.
 
       jupyterhub_default_spawner:
@@ -194,22 +199,22 @@ argument_specs:
 
       jupyterhub_grafana_image:
         type: str
-        default: grafana/grafana:13.0.1
+        default: grafana/grafana:13.4.0
         description: Grafana image.
 
       jupyterhub_prometheus_image:
         type: str
-        default: prom/prometheus:v3.11.2
+        default: prom/prometheus:v3.17.0
         description: Prometheus image.
 
       jupyterhub_node_exporter_image:
         type: str
-        default: prom/node-exporter:v1.11.1
+        default: prom/node-exporter:v1.13.1
         description: node-exporter image.
 
       jupyterhub_cadvisor_image:
         type: str
-        default: gcr.io/cadvisor/cadvisor:v0.55.1
+        default: ghcr.io/google/cadvisor:v0.61.1
         description: cAdvisor image.
 
       jupyterhub_prometheus_retention:

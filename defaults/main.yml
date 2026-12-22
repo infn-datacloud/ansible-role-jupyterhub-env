@@ -1,4 +1,8 @@
 ---
+# ---------- OS ----------------------------------------------------------------
+# apt dist-upgrade at the start of the role.
+jupyterhub_upgrade_os: true
+
 # ---------- Docker ------------------------------------------------------------
 jupyterhub_install_docker: true
 # Extra users for the docker group (ansible_user is always added).
@@ -22,8 +26,8 @@ jupyterhub_harbor_prefix: harbor.cloud.infn.it/datacloud-jupyter
 jupyterhub_hub_image: "{{ jupyterhub_harbor_prefix }}/jhub-singlenode:{{ jupyterhub_image_tag }}"
 # Single-user images offered in the spawn form (CSV).
 jupyterhub_images: "{{ jupyterhub_harbor_prefix }}/jlab-base:{{ jupyterhub_image_tag }}"
-jupyterhub_http_proxy_image: jupyterhub/configurable-http-proxy:5.1.0
-jupyterhub_traefik_image: traefik:v3.7.5
+jupyterhub_http_proxy_image: jupyterhub/configurable-http-proxy:5.4.0
+jupyterhub_traefik_image: traefik:v3.8.3
 
 # ---------- Spawn -------------------------------------------------------------
 jupyterhub_default_spawner: LAB
@@ -67,8 +71,8 @@ jupyterhub_monitoring: true
 jupyterhub_grafana_admin_user: admin
 # Empty: generated and stored in <secrets>/grafana_admin_password.
 jupyterhub_grafana_admin_password: ""
-jupyterhub_grafana_image: grafana/grafana:13.0.1
-jupyterhub_prometheus_image: prom/prometheus:v3.11.2
-jupyterhub_node_exporter_image: prom/node-exporter:v1.11.1
-jupyterhub_cadvisor_image: gcr.io/cadvisor/cadvisor:v0.55.1
+jupyterhub_grafana_image: grafana/grafana:13.4.0
+jupyterhub_prometheus_image: prom/prometheus:v3.17.0
+jupyterhub_node_exporter_image: prom/node-exporter:v1.13.1
+jupyterhub_cadvisor_image: ghcr.io/google/cadvisor:v0.61.1
 jupyterhub_prometheus_retention: 15d
