@@ -1,7 +1,7 @@
 ---
 extends: default
 
-# Values required to stay compatible with ansible-lint's embedded yamllint.
+# Settings required by ansible-lint.
 rules:
   line-length:
     max: 160

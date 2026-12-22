@@ -1,9 +1,4 @@
 ---
-# =============================================================================
-# tasks/configure-compose.yml — copy static config, render .env, traefik and
-# the final compose. Every change notifies a stack restart.
-# =============================================================================
-
 - name: Deploy Prometheus configuration
   ansible.builtin.copy:
     src: prometheus/prometheus.yml
@@ -30,8 +25,7 @@
   when: _jupyterhub_selfsigned | bool
   notify: restart jupyterhub
 
-# Secrets are read back from the files (not from facts set by other task
-# files) so that partial runs, e.g. '--tags config', render a correct .env.
+# Read from the files so that '--tags config' still renders a complete .env.
 - name: Read back IAM client_secret (for Grafana OAuth)
   ansible.builtin.slurp:
     src: "{{ jupyterhub_secrets_dir }}/iam_client_secret"

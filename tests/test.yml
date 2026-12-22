@@ -6,5 +6,8 @@
     jupyterhub_dns_name: "test.cloud.infn.it"
     jupyterhub_cert_manager_type: self-signed
     jupyterhub_run: false
+    jupyterhub_iam_client_id: test-client
+    jupyterhub_iam_client_secret: test-secret
+    jupyterhub_iam_groups: test-group
   roles:
     - role: ansible-role-jupyterhub-env

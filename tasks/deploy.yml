@@ -1,10 +1,5 @@
 ---
-# =============================================================================
-# tasks/deploy.yml — pre-pull single-user images and start the stack.
-# =============================================================================
-
-# Pre-pulling the single-user images avoids the long wait on first spawn.
-# Tags are pinned, so 'not_present' keeps the task idempotent.
+# Avoids the long wait on the first spawn.
 - name: Pre-pull single-user (jlab) images
   community.docker.docker_image_pull:
     name: "{{ item }}"

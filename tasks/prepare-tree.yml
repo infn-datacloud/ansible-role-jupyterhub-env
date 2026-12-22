@@ -1,8 +1,4 @@
 ---
-# =============================================================================
-# tasks/prepare-tree.yml — working tree (mirrors make_tree() of setup-snj.sh)
-# =============================================================================
-
 - name: Create base directories (root-owned, 0755)
   ansible.builtin.file:
     path: "{{ item }}"
@@ -45,8 +41,7 @@
     group: "{{ _jupyterhub_nobody_uid }}"
     mode: "0755"
 
-# CVMFS scaffolding (inactive: jupyterhub_with_cvmfs=false by default).
-- name: Create CVMFS mountpoint (placeholder, future use)
+- name: Create CVMFS mountpoint (not active yet)
   ansible.builtin.file:
     path: /cvmfs
     state: directory

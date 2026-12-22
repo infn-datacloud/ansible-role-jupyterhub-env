@@ -1,24 +1,31 @@
 ---
-# =============================================================================
-# vars/main.yml — internal role constants (not meant to be overridden).
-# =============================================================================
-
-# TLS variant derived from jupyterhub_cert_manager_type.
 _jupyterhub_selfsigned: "{{ jupyterhub_cert_manager_type == 'self-signed' }}"
 _jupyterhub_le_staging: "{{ jupyterhub_cert_manager_type == 'letsencrypt-staging' }}"
 
-# Secrets generated on-host (openssl rand -hex 32) and mounted as Docker secrets.
+# Generated on the host, mounted as Docker secrets.
 _jupyterhub_random_secrets:
   - jupyterhub_crypt_key
   - jupyterhub_api_token
   - jupyter_proxy_token
 
-# Service UID/GID for bind-mounts (aligned with the upstream images).
+# UIDs of the upstream images.
 _jupyterhub_grafana_uid: 472
 _jupyterhub_nobody_uid: 65534
 
-# redirect_uris to register on the IAM client. Hub always on 443; Grafana always
-# under the /grafana sub-path behind Traefik (self-signed too), so a single URL.
+# Spawn form sizes, unless set: powers of 2 up to the VM size.
+# 10% margin on memory: MemTotal is below the flavor size.
+_jupyterhub_ram_list: >-
+  {{ jupyterhub_ram_list if jupyterhub_ram_list | length > 0 else
+     ([1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
+      | select('le', [1, ansible_facts['memtotal_mb'] / 1024 * 1.1] | max)
+      | map('string') | map('regex_replace', '$', 'G') | join(',')) }}
+
+_jupyterhub_cpu_list: >-
+  {{ jupyterhub_cpu_list if jupyterhub_cpu_list | length > 0 else
+     ([1, 2, 4, 8, 16, 32, 64, 128, 256]
+      | select('le', [1, ansible_facts['processor_vcpus']] | max)
+      | map('string') | join(',')) }}
+
 _jupyterhub_iam_redirect_uris: >-
   {{
     ['https://' ~ jupyterhub_dns_name ~ '/hub/oauth_callback']

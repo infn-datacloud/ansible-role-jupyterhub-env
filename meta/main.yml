@@ -21,6 +21,4 @@ galaxy_info:
     - infn
     - cloud
 
-# Docker is installed inline by the role (tasks/install-docker.yml): no external
-# dependency. CVMFS / partitioned GPUs are scaffolded but not active.
 dependencies: []

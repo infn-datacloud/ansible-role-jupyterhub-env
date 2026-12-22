@@ -1,12 +1,6 @@
 ---
-# =============================================================================
-# tasks/certificates.yml — TLS
-#   - self-signed: generate the Jupyter key/cert pair, used by Traefik
-#     (file provider) as the defaultCertificate for ALL routers, Grafana included
-#     (Grafana sits behind Traefik at /grafana, it does not terminate TLS itself).
-#   - letsencrypt: no local certificate, Traefik manages them via ACME.
-# =============================================================================
-
+# self-signed: Traefik default certificate for all routers.
+# letsencrypt: nothing here, Traefik uses ACME.
 - name: Generate self-signed TLS material
   when: _jupyterhub_selfsigned | bool
   block:

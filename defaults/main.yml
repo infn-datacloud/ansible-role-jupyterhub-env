@@ -1,84 +1,71 @@
 ---
-# =============================================================================
-# defaults/main.yml — ansible-role-jupyterhub-env (Debian 13 / ansible-core 2.18)
-#
-# Single-node JupyterHub stack (LAB-only), as in setup-snj.sh:
-#   Traefik (TLS ingress) + configurable-http-proxy (internal HTTP) +
-#   JupyterHub (DockerSpawner) + inline monitoring (Prometheus/cAdvisor/
-#   node-exporter/Grafana). Secrets via Docker Compose secrets.
-# =============================================================================
-
-# ---------- OS / Docker -------------------------------------------------------
-# Install Docker CE from the official repo (codename trixie) within the role.
+# ---------- Docker ------------------------------------------------------------
 jupyterhub_install_docker: true
-# Extra users to add to the 'docker' group (besides ansible_user).
+# Extra users for the docker group (ansible_user is always added).
 jupyterhub_docker_users: []
 
-# ---------- Filesystem layout (canonical path: infndatacloud) ----------------
-# Compose project name, pinned so it does NOT depend on the basename of
-# jupyterhub_base_dir: renaming the directory must not orphan the containers.
+# ---------- Filesystem --------------------------------------------------------
+# Pinned, so it does not depend on the basename of jupyterhub_base_dir.
 jupyterhub_compose_project: infndatacloud
 jupyterhub_base_dir: /opt/infndatacloud
-# jupyterhub_base_dir: /usr/local/share/infndatacloud/jupyterhub
 jupyterhub_secrets_dir: "{{ jupyterhub_base_dir }}/secrets"
 jupyterhub_certs_dir: "{{ jupyterhub_base_dir }}/certs"
 jupyterhub_mounts_dir: /jupyter-mounts
 
 # ---------- Execution ---------------------------------------------------------
+# false: configure only, do not start the stack.
 jupyterhub_run: true
 
 # ---------- Images ------------------------------------------------------------
 jupyterhub_image_tag: 2.3.0
 jupyterhub_harbor_prefix: harbor.cloud.infn.it/datacloud-jupyter
-# Hub image
 jupyterhub_hub_image: "{{ jupyterhub_harbor_prefix }}/jhub-singlenode:{{ jupyterhub_image_tag }}"
-# List of single-user images offered in the spawn form (CSV).
+# Single-user images offered in the spawn form (CSV).
 jupyterhub_images: "{{ jupyterhub_harbor_prefix }}/jlab-base:{{ jupyterhub_image_tag }}"
 jupyterhub_http_proxy_image: jupyterhub/configurable-http-proxy:5.1.0
 jupyterhub_traefik_image: traefik:v3.7.5
 
 # ---------- Spawn -------------------------------------------------------------
 jupyterhub_default_spawner: LAB
-jupyterhub_ram_list: "1G,2G,4G,8G"
-jupyterhub_cpu_list: "1,2,4,8"
+# Empty: powers of 2 up to the VM memory / vCPUs.
+jupyterhub_ram_list: ""
+jupyterhub_cpu_list: ""
 jupyterhub_docker_network_name: jupyterhub
 jupyterhub_post_start_cmd: ""
 
-# ---------- GPU / CVMFS (placeholder: disabled, reserved for the future) ------
+# ---------- GPU (legacy, kept for compatibility) ------------------------------
+# The role does not install the NVIDIA toolkit.
 jupyterhub_use_gpu: false
+
+# ---------- CVMFS (not active yet) --------------------------------------------
 jupyterhub_with_cvmfs: false
 jupyterhub_cvmfs_repos: ""
 
-# ---------- IAM / OAuth -------------------------------------------------------
+# ---------- IAM ---------------------------------------------------------------
 jupyterhub_iam_url: "https://iam.cloud.infn.it/"
 jupyterhub_iam_subject: ""
 jupyterhub_iam_groups: ""
 jupyterhub_iam_admin_groups: ""
-# client_id + client_secret: required to run the stack. IAM returns the secret
-# only at client creation, so it must be passed in (the orchestrator does).
+# Required. IAM returns the secret only at client creation.
 jupyterhub_iam_client_id: ""
 jupyterhub_iam_client_secret: ""
-# Registration access token: when set, the role registers the redirect_uris on
-# the client; when empty, they must be registered by hand.
+# Registration access token: if set, the role registers the redirect_uris.
 jupyterhub_iam_token: ""
 
 # ---------- Network / TLS -----------------------------------------------------
+# Empty: <public_ip>.<jupyterhub_base_dns_name>.
 jupyterhub_dns_name: ""
-jupyterhub_contact_email: ""
-# self-signed | letsencrypt-staging | letsencrypt-prod
-jupyterhub_cert_manager_type: self-signed
-
-# ---------- Public_IP / DNS_NAME  --------------------------
-# Floating IPs are not visible on the VM interfaces, so if empty the public IP
-# is discovered via api.ipify.org (set-facts.yml); DNS_NAME defaults to
-# <public_ip>.<base_dns_name> when jupyterhub_dns_name is empty.
+# Empty: discovered via api.ipify.org (floating IPs are not on the interfaces).
 jupyterhub_public_ip: ""
 jupyterhub_base_dns_name: "myip.cloud.infn.it"
+# self-signed | letsencrypt-staging | letsencrypt-prod
+jupyterhub_cert_manager_type: self-signed
+jupyterhub_contact_email: ""
 
-# ---------- Monitoring (inline in the same compose) --------------------------
+# ---------- Monitoring --------------------------------------------------------
 jupyterhub_monitoring: true
 jupyterhub_grafana_admin_user: admin
-# If empty, a random password is generated and stored in <secrets>/grafana_admin_password.
+# Empty: generated and stored in <secrets>/grafana_admin_password.
 jupyterhub_grafana_admin_password: ""
 jupyterhub_grafana_image: grafana/grafana:13.0.1
 jupyterhub_prometheus_image: prom/prometheus:v3.11.2

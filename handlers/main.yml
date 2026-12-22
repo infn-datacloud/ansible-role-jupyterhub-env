@@ -1,7 +1,4 @@
 ---
-# =============================================================================
-# handlers/main.yml
-# =============================================================================
 - name: Recreate jupyterhub stack
   community.docker.docker_compose_v2:
     project_src: "{{ jupyterhub_base_dir }}"

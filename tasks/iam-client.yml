@@ -1,12 +1,5 @@
 ---
-# =============================================================================
-# tasks/iam-client.yml — register the redirect_uris on the IAM client through
-# its registration access token.
-# Since IAM 1.14 GET/PUT on the registration endpoint no longer return the
-# client_secret (shown only at creation, then stored hashed): the secret comes
-# from jupyterhub_iam_client_secret (secrets.yml), passed by the orchestrator.
-# =============================================================================
-
+# GET/PUT on the registration endpoint never return the client_secret (IAM >= 1.14).
 - name: Retrieve IAM OpenID configuration
   ansible.builtin.uri:
     url: "{{ jupyterhub_iam_url | regex_replace('/$', '') }}/.well-known/openid-configuration"
@@ -42,23 +35,7 @@
       Content-Type: application/json
     body_format: json
     body: "{{ _iam_client_payload }}"
-    return_content: true
-  register: _iam_update
   no_log: true
   when: >-
     (_iam_client_get.json.redirect_uris | default([]) | sort)
     != (_jupyterhub_iam_redirect_uris | sort)
-
-- name: Select the authoritative client representation
-  ansible.builtin.set_fact:
-    _iam_client_info: "{{ _iam_update.json | default(_iam_client_get.json) }}"
-  no_log: true
-
-- name: Save IAM client info locally
-  ansible.builtin.copy:
-    content: "{{ _iam_client_info | to_nice_json }}"
-    dest: "{{ jupyterhub_base_dir }}/cookies/.client-iam.json"
-    owner: root
-    group: root
-    mode: "0600"
-  no_log: true

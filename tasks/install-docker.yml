@@ -1,9 +1,4 @@
 ---
-# =============================================================================
-# tasks/install-docker.yml — Docker CE dal repo ufficiale (Debian trixie)
-# Replica install_docker() di setup-snj.sh in modo idempotente.
-# =============================================================================
-
 - name: Install Docker prerequisites
   ansible.builtin.apt:
     name:
@@ -36,7 +31,7 @@
     uris: https://download.docker.com/linux/debian
     suites: ["{{ ansible_facts['distribution_release'] }}"]
     components: [stable]
-    architectures: ["{{ 'amd64' if ansible_facts['architecture'] == 'x86_64' else ansible_facts['architecture'] }}"]
+    architectures: ["{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(ansible_facts['architecture'], ansible_facts['architecture']) }}"]
     signed_by: /etc/apt/keyrings/docker.asc
     enabled: true
   register: _docker_repo
@@ -58,7 +53,7 @@
     state: started
     enabled: true
 
-# ansible_user_id is the become user (root); use the connection user instead.
+# ansible_user, not ansible_user_id: the latter is the become user (root).
 - name: Add users to the docker group
   ansible.builtin.user:
     name: "{{ item }}"

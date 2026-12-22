@@ -1,24 +1,23 @@
 ---
-
-# The floating IP is not visible on the VM interfaces: discover it via ipify
-# unless the user provided jupyterhub_public_ip explicitly.
-- name: "Discover PUBLIC_IP via api.ipify.org"
+# Floating IPs are not visible on the VM interfaces.
+- name: Discover the public IP via api.ipify.org
   when: jupyterhub_public_ip | length == 0
   block:
-    - name: "Get PUBLIC_IP"
+    - name: Get the public IP
       ansible.builtin.uri:
         url: https://api.ipify.org
         return_content: true
       register: public_ip_response
-    - name: "Set PUBLIC_IP fact"
+
+    - name: Set the public IP fact
       ansible.builtin.set_fact:
         jupyterhub_public_ip: "{{ public_ip_response.content }}"
 
-- name: "Set DNS_NAME fact (only when not provided by the user)"
+- name: Set the DNS name fact
   ansible.builtin.set_fact:
     jupyterhub_dns_name: "{{ jupyterhub_public_ip }}.{{ jupyterhub_base_dns_name }}"
 
-- name: "Print PUBLIC_IP and DNS_NAME"
+- name: Print public IP and DNS name
   ansible.builtin.debug:
     msg: "PUBLIC_IP={{ jupyterhub_public_ip }}, DNS_NAME={{ jupyterhub_dns_name }}"
 
@@ -55,9 +54,3 @@
       jupyterhub_public_ip '{{ jupyterhub_public_ip }}' is private/loopback;
       Let's Encrypt HTTP-01 cannot validate it. Use self-signed or a public IP.
   when: jupyterhub_cert_manager_type.startswith('letsencrypt')
-
-- name: Validate the Let's Encrypt contact email
-  ansible.builtin.assert:
-    that:
-      - not (jupyterhub_cert_manager_type.startswith('letsencrypt')) or (jupyterhub_contact_email | length > 0)
-    fail_msg: "With Let's Encrypt certificates jupyterhub_contact_email is required."
