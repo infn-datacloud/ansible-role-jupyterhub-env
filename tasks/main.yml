@@ -17,8 +17,7 @@
       - jupyterhub_iam_client_secret | length > 0
     fail_msg: >-
       An IAM client is required: set jupyterhub_iam_client_id and
-      jupyterhub_iam_client_secret (from the orchestrator, the client_secret
-      property of the tosca.nodes.indigo.iam.client node).
+      jupyterhub_iam_client_secret.
     quiet: true
 
 # The Hub admits only members of these groups (allow_all is false).

@@ -46,7 +46,7 @@ jupyterhub_iam_url: "https://iam.cloud.infn.it/"
 jupyterhub_iam_subject: ""
 jupyterhub_iam_groups: ""
 jupyterhub_iam_admin_groups: ""
-# Required. IAM returns the secret only at client creation.
+# Required.
 jupyterhub_iam_client_id: ""
 jupyterhub_iam_client_secret: ""
 # Registration access token: if set, the role registers the redirect_uris.

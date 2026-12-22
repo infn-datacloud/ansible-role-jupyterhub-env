@@ -1,5 +1,4 @@
 ---
-# GET/PUT on the registration endpoint never return the client_secret (IAM >= 1.14).
 - name: Retrieve IAM OpenID configuration
   ansible.builtin.uri:
     url: "{{ jupyterhub_iam_url | regex_replace('/$', '') }}/.well-known/openid-configuration"
