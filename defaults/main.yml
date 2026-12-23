@@ -21,7 +21,7 @@ jupyterhub_mounts_dir: /jupyter-mounts
 jupyterhub_run: true
 
 # ---------- Images ------------------------------------------------------------
-jupyterhub_image_tag: 2.3.0
+jupyterhub_image_tag: 2.3.1
 jupyterhub_harbor_prefix: harbor.cloud.infn.it/datacloud-jupyter
 jupyterhub_hub_image: "{{ jupyterhub_harbor_prefix }}/jhub-singlenode:{{ jupyterhub_image_tag }}"
 # Single-user images offered in the spawn form (CSV).

@@ -45,8 +45,8 @@ ansible-galaxy collection install -r requirements.yml
 | `jupyterhub_iam_client_id` / `_client_secret` | `""` | IAM client (required to run the stack) |
 | `jupyterhub_iam_token` | `""` | registration access token: if set, the role registers the redirect_uris |
 | `jupyterhub_iam_groups` / `_admin_groups` | `""` | allowed / admin groups; at least one is required |
-| `jupyterhub_hub_image` | `…/jhub-singlenode:2.3.0` | Hub image |
-| `jupyterhub_images` | `…/jlab-base:2.3.0` | single-user images (CSV) |
+| `jupyterhub_hub_image` | `…/jhub-singlenode:2.3.1` | Hub image |
+| `jupyterhub_images` | `…/jlab-base:2.3.1` | single-user images (CSV) |
 | `jupyterhub_ram_list` / `_cpu_list` | `""` | RAM / CPU sizes in the spawn form (CSV); if empty, powers of 2 up to the VM memory / vCPUs |
 | `jupyterhub_monitoring` | `true` | enable Prometheus/Grafana |
 | `jupyterhub_use_gpu` | `false` | legacy, kept for compatibility |

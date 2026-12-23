@@ -52,7 +52,7 @@ argument_specs:
 
       jupyterhub_image_tag:
         type: str
-        default: "2.3.0"
+        default: "2.3.1"
         description: Tag of the jhub-singlenode and jlab-base images.
 
       jupyterhub_harbor_prefix:
