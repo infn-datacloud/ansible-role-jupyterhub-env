@@ -1,51 +1,78 @@
 ---
-# nvidia
-install_nvidia_driver: yes
-install_nvidia_driver_from_cuda: yes
-install_nvidia_container_toolkit: yes
-nvidia_driver_skip_reboot: yes
-gpu_partition_flavor: "None"
+# ---------- OS ----------------------------------------------------------------
+# apt dist-upgrade at the start of the role.
+jupyterhub_upgrade_os: true
 
-# jupyter
-run_jupyter: yes
-jupyter_port: "8888"
-jupyter_proxy_token: ""
+# ---------- Docker ------------------------------------------------------------
+jupyterhub_install_docker: true
+# Extra users for the docker group (ansible_user is always added).
+jupyterhub_docker_users: []
 
-#traefik
-contact_email: ""
-cert_manager_type: letsencrypt-prod # [self-signed, letsencrypt-staging, letsencrypt-prod]
+# ---------- Filesystem --------------------------------------------------------
+# Pinned, so it does not depend on the basename of jupyterhub_base_dir.
+jupyterhub_compose_project: infndatacloud
+jupyterhub_base_dir: /opt/infndatacloud
+jupyterhub_secrets_dir: "{{ jupyterhub_base_dir }}/secrets"
+jupyterhub_certs_dir: "{{ jupyterhub_base_dir }}/certs"
+jupyterhub_mounts_dir: /jupyter-mounts
 
-# https://github.com/DODAS-TS/jupyterhub-ML_INFN/blob/collaborative/Dockerfile
-jupyter_hub_image: "harbor.cloud.infn.it/datacloud-templates/snj-base-jhub:1.2.0"
-jupyter_images: "harbor.cloud.infn.it/datacloud-templates/snj-base-lab:1.2.0"
-jupyter_use_gpu: no
-jupyter_default_spawner: "LAB"
-jupyter_post_start_cmd: ""
-jupyter_host_mount_dir: ""
-jupyter_mount_dir: ""
-jupyterlab_collaborative: no
-jupyterlab_collaborative_use_gpu: no
-jupyterlab_collaborative_image: "harbor.cloud.infn.it/datacloud-templates/snj-base-labc:1.2.0"
-jupyterhub_all_gpu_uuids: "ALL_GPU_UUIDs=None"
-jupyterhub_mount_config: ""
+# ---------- Execution ---------------------------------------------------------
+# false: configure only, do not start the stack.
+jupyterhub_run: true
 
-# IAM
-iam_url: "" # https://iam.example.url.it
-iam_groups: "beta_testers" # group1 group2
-iam_admin_groups: "" # group1 group2
-server_ip: "" # 192.168.1.42
-dns_name: ""
-iam_subject: ""
-iam_client_id: ""
-iam_token: ""
+# ---------- Images ------------------------------------------------------------
+jupyterhub_image_tag: 2.3.1
+jupyterhub_harbor_prefix: harbor.cloud.infn.it/datacloud-jupyter
+jupyterhub_hub_image: "{{ jupyterhub_harbor_prefix }}/jhub-singlenode:{{ jupyterhub_image_tag }}"
+# Single-user images offered in the spawn form (CSV).
+jupyterhub_images: "{{ jupyterhub_harbor_prefix }}/jlab-base:{{ jupyterhub_image_tag }}"
+jupyterhub_http_proxy_image: jupyterhub/configurable-http-proxy:5.4.0
+jupyterhub_traefik_image: traefik:v3.8.3
 
-# monitoring
-monitoring: yes
-grafana_port: 3000
-grafana_admin_user: ""
-grafana_admin_password: ""
-grafana_client_id: "CLIENT_ID"
-grafana_client_secret: "CLIENT_SECRET"
-grafana_image: "grafana/grafana:10.4.16"
-# cvmfs
-cvmfs_repos: ""
+# ---------- Spawn -------------------------------------------------------------
+jupyterhub_default_spawner: LAB
+# Empty: powers of 2 up to the VM memory / vCPUs.
+jupyterhub_ram_list: ""
+jupyterhub_cpu_list: ""
+jupyterhub_docker_network_name: jupyterhub
+jupyterhub_post_start_cmd: ""
+
+# ---------- GPU (legacy, kept for compatibility) ------------------------------
+# The role does not install the NVIDIA toolkit.
+jupyterhub_use_gpu: false
+
+# ---------- CVMFS (not active yet) --------------------------------------------
+jupyterhub_with_cvmfs: false
+jupyterhub_cvmfs_repos: ""
+
+# ---------- IAM ---------------------------------------------------------------
+jupyterhub_iam_url: "https://iam.cloud.infn.it/"
+jupyterhub_iam_subject: ""
+jupyterhub_iam_groups: ""
+jupyterhub_iam_admin_groups: ""
+# Required.
+jupyterhub_iam_client_id: ""
+jupyterhub_iam_client_secret: ""
+# Registration access token: if set, the role registers the redirect_uris.
+jupyterhub_iam_token: ""
+
+# ---------- Network / TLS -----------------------------------------------------
+# Empty: <public_ip>.<jupyterhub_base_dns_name>.
+jupyterhub_dns_name: ""
+# Empty: discovered via api.ipify.org (floating IPs are not on the interfaces).
+jupyterhub_public_ip: ""
+jupyterhub_base_dns_name: "myip.cloud.infn.it"
+# self-signed | letsencrypt-staging | letsencrypt-prod
+jupyterhub_cert_manager_type: self-signed
+jupyterhub_contact_email: ""
+
+# ---------- Monitoring --------------------------------------------------------
+jupyterhub_monitoring: true
+jupyterhub_grafana_admin_user: admin
+# Empty: generated and stored in <secrets>/grafana_admin_password.
+jupyterhub_grafana_admin_password: ""
+jupyterhub_grafana_image: grafana/grafana:13.4.0
+jupyterhub_prometheus_image: prom/prometheus:v3.17.0
+jupyterhub_node_exporter_image: prom/node-exporter:v1.13.1
+jupyterhub_cadvisor_image: ghcr.io/google/cadvisor:v0.61.1
+jupyterhub_prometheus_retention: 15d

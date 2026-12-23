@@ -1,0 +1,223 @@
+---
+argument_specs:
+  main:
+    short_description: Single-node JupyterHub stack on Debian 13 (Docker Compose).
+    description:
+      - Traefik TLS ingress, configurable-http-proxy, JupyterHub (DockerSpawner)
+        and Prometheus/Grafana monitoring in one Docker Compose project.
+    options:
+      jupyterhub_upgrade_os:
+        type: bool
+        default: true
+        description: Run apt dist-upgrade at the start of the role.
+
+      jupyterhub_install_docker:
+        type: bool
+        default: true
+        description: Install Docker CE from the official repository.
+
+      jupyterhub_docker_users:
+        type: list
+        elements: str
+        default: []
+        description: Extra users for the docker group (ansible_user is always added).
+
+      jupyterhub_compose_project:
+        type: str
+        default: infndatacloud
+        description: Docker Compose project name.
+
+      jupyterhub_base_dir:
+        type: str
+        default: /opt/infndatacloud
+        description: Directory of compose.yaml, .env and the service data.
+
+      jupyterhub_secrets_dir:
+        type: str
+        description: Directory of the Docker secrets (default <base_dir>/secrets).
+
+      jupyterhub_certs_dir:
+        type: str
+        description: Directory of the self-signed certificate (default <base_dir>/certs).
+
+      jupyterhub_mounts_dir:
+        type: str
+        default: /jupyter-mounts
+        description: Host directory for the users' and shared volumes.
+
+      jupyterhub_run:
+        type: bool
+        default: true
+        description: Start the stack; false only renders the configuration.
+
+      jupyterhub_image_tag:
+        type: str
+        default: "2.3.1"
+        description: Tag of the jhub-singlenode and jlab-base images.
+
+      jupyterhub_harbor_prefix:
+        type: str
+        default: harbor.cloud.infn.it/datacloud-jupyter
+        description: Registry prefix of the Hub and single-user images.
+
+      jupyterhub_hub_image:
+        type: str
+        description: Hub image (default <harbor_prefix>/jhub-singlenode:<image_tag>).
+
+      jupyterhub_images:
+        type: str
+        description: Single-user images offered in the spawn form (CSV).
+
+      jupyterhub_http_proxy_image:
+        type: str
+        default: jupyterhub/configurable-http-proxy:5.4.0
+        description: configurable-http-proxy image.
+
+      jupyterhub_traefik_image:
+        type: str
+        default: traefik:v3.8.3
+        description: Traefik image.
+
+      jupyterhub_default_spawner:
+        type: str
+        default: LAB
+        description: Default spawner interface.
+
+      jupyterhub_ram_list:
+        type: str
+        default: ""
+        description: RAM sizes offered in the spawn form (CSV); if empty, powers of 2 up to the VM memory.
+
+      jupyterhub_cpu_list:
+        type: str
+        default: ""
+        description: CPU counts offered in the spawn form (CSV); if empty, powers of 2 up to the VM vCPUs.
+
+      jupyterhub_docker_network_name:
+        type: str
+        default: jupyterhub
+        description: Docker network of the stack and of the user containers.
+
+      jupyterhub_post_start_cmd:
+        type: str
+        default: ""
+        description: Command run in the user container after start.
+
+      jupyterhub_use_gpu:
+        type: bool
+        default: false
+        description: Legacy, kept for compatibility; the role does not install the NVIDIA toolkit.
+
+      jupyterhub_with_cvmfs:
+        type: bool
+        default: false
+        description: Mount CVMFS in the user containers (not active yet).
+
+      jupyterhub_cvmfs_repos:
+        type: str
+        default: ""
+        description: CVMFS repositories (not active yet).
+
+      jupyterhub_iam_url:
+        type: str
+        default: "https://iam.cloud.infn.it/"
+        description: IAM issuer.
+
+      jupyterhub_iam_subject:
+        type: str
+        default: ""
+        description: IAM subject of the service owner.
+
+      jupyterhub_iam_groups:
+        type: str
+        default: ""
+        description: IAM groups allowed to log in (comma or space separated); this or the admin groups is required.
+
+      jupyterhub_iam_admin_groups:
+        type: str
+        default: ""
+        description: IAM groups with admin rights on the Hub (comma or space separated).
+
+      jupyterhub_iam_client_id:
+        type: str
+        default: ""
+        description: client_id of the IAM client (required).
+
+      jupyterhub_iam_client_secret:
+        type: str
+        default: ""
+        description: client_secret of the IAM client (required).
+
+      jupyterhub_iam_token:
+        type: str
+        default: ""
+        description: Registration access token; if set, the role registers the redirect_uris.
+
+      jupyterhub_dns_name:
+        type: str
+        default: ""
+        description: Public FQDN; if empty, <public_ip>.<base_dns_name>.
+
+      jupyterhub_public_ip:
+        type: str
+        default: ""
+        description: Public IP; if empty, discovered via api.ipify.org.
+
+      jupyterhub_base_dns_name:
+        type: str
+        default: myip.cloud.infn.it
+        description: DNS suffix used when jupyterhub_dns_name is empty.
+
+      jupyterhub_cert_manager_type:
+        type: str
+        default: self-signed
+        choices:
+          - self-signed
+          - letsencrypt-staging
+          - letsencrypt-prod
+        description: TLS certificates.
+
+      jupyterhub_contact_email:
+        type: str
+        default: ""
+        description: ACME email (required with Let's Encrypt).
+
+      jupyterhub_monitoring:
+        type: bool
+        default: true
+        description: Enable Prometheus, cAdvisor, node-exporter and Grafana.
+
+      jupyterhub_grafana_admin_user:
+        type: str
+        default: admin
+        description: Grafana local admin user.
+
+      jupyterhub_grafana_admin_password:
+        type: str
+        default: ""
+        description: Grafana admin password; if empty, generated and stored.
+
+      jupyterhub_grafana_image:
+        type: str
+        default: grafana/grafana:13.4.0
+        description: Grafana image.
+
+      jupyterhub_prometheus_image:
+        type: str
+        default: prom/prometheus:v3.17.0
+        description: Prometheus image.
+
+      jupyterhub_node_exporter_image:
+        type: str
+        default: prom/node-exporter:v1.13.1
+        description: node-exporter image.
+
+      jupyterhub_cadvisor_image:
+        type: str
+        default: ghcr.io/google/cadvisor:v0.61.1
+        description: cAdvisor image.
+
+      jupyterhub_prometheus_retention:
+        type: str
+        default: 15d
+        description: Prometheus retention time.

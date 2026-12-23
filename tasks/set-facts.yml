@@ -1,0 +1,56 @@
+---
+# Floating IPs are not visible on the VM interfaces.
+- name: Discover the public IP via api.ipify.org
+  when: jupyterhub_public_ip | length == 0
+  block:
+    - name: Get the public IP
+      ansible.builtin.uri:
+        url: https://api.ipify.org
+        return_content: true
+      register: public_ip_response
+
+    - name: Set the public IP fact
+      ansible.builtin.set_fact:
+        jupyterhub_public_ip: "{{ public_ip_response.content }}"
+
+- name: Set the DNS name fact
+  ansible.builtin.set_fact:
+    jupyterhub_dns_name: "{{ jupyterhub_public_ip }}.{{ jupyterhub_base_dns_name }}"
+
+- name: Print public IP and DNS name
+  ansible.builtin.debug:
+    msg: "PUBLIC_IP={{ jupyterhub_public_ip }}, DNS_NAME={{ jupyterhub_dns_name }}"
+
+- name: Validate public IP and base DNS name are set
+  ansible.builtin.assert:
+    that:
+      - jupyterhub_public_ip | length > 0
+      - jupyterhub_base_dns_name | length > 0
+    fail_msg: >-
+      Could not resolve the public IP or the base DNS name
+      (public_ip='{{ jupyterhub_public_ip | default("") }}',
+      base_dns_name='{{ jupyterhub_base_dns_name | default("") }}').
+
+- name: Validate the public IP is a well-formed IPv4 address
+  ansible.builtin.assert:
+    that:
+      - >-
+        jupyterhub_public_ip is match('^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$')
+    fail_msg: "jupyterhub_public_ip '{{ jupyterhub_public_ip }}' is not a valid IPv4 address."
+
+- name: Validate the resulting DNS name is a well-formed FQDN
+  ansible.builtin.assert:
+    that:
+      - >-
+        jupyterhub_dns_name is match('^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$')
+    fail_msg: "jupyterhub_dns_name '{{ jupyterhub_dns_name }}' is not a valid FQDN."
+
+- name: Reject a private/loopback IP when using Let's Encrypt
+  ansible.builtin.assert:
+    that:
+      - >-
+        not (jupyterhub_public_ip is match('^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)'))
+    fail_msg: >-
+      jupyterhub_public_ip '{{ jupyterhub_public_ip }}' is private/loopback;
+      Let's Encrypt HTTP-01 cannot validate it. Use self-signed or a public IP.
+  when: jupyterhub_cert_manager_type.startswith('letsencrypt')

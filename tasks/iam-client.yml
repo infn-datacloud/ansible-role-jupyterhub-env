@@ -1,50 +1,40 @@
 ---
-- name: Define the new redirect_uri variable
-  ansible.builtin.set_fact:
-    iam_redirect_uri: "https://{{ dns_name }}:{{ jupyter_port }}/hub/oauth_callback"
-
-- name: Retrieve registration endpoint from OpenID configuration
+- name: Retrieve IAM OpenID configuration
   ansible.builtin.uri:
-    url: "{{ iam_url }}/.well-known/openid-configuration"
+    url: "{{ jupyterhub_iam_url | regex_replace('/$', '') }}/.well-known/openid-configuration"
     method: GET
-    return_content: yes
-  register: openid_config
+    return_content: true
+  register: _openid_config
 
-- name: Set registration endpoint variable
-  ansible.builtin.set_fact:
-    registration_endpoint: "{{ openid_config.json.registration_endpoint }}"
-
-- name: Retrieve the IAM client info
+- name: Retrieve current IAM client info
   ansible.builtin.uri:
-    url: "{{ registration_endpoint }}/{{ iam_client_id }}"
+    url: "{{ _openid_config.json.registration_endpoint }}/{{ jupyterhub_iam_client_id }}"
     method: GET
     status_code: 200
     headers:
-      Accept: "application/json"
-      Authorization: "Bearer {{ iam_token }}"
+      Accept: application/json
+      Authorization: "Bearer {{ jupyterhub_iam_token }}"
     return_content: true
-  register: iam_client_get_response
+  register: _iam_client_get
+  no_log: true
 
-- name: Modify client JSON
+- name: Build updated client payload with redirect_uris
   ansible.builtin.set_fact:
-    modified_client_info: "{{ iam_client_get_response.json | combine({'redirect_uris': [iam_redirect_uri]}) }}"
+    _iam_client_payload: >-
+      {{ _iam_client_get.json | combine({'redirect_uris': _jupyterhub_iam_redirect_uris}) }}
+  no_log: true
 
-- name: Update client
+- name: Update IAM client (only when the redirect_uris differ)
   ansible.builtin.uri:
-    url: "{{ registration_endpoint }}/{{ iam_client_id }}"
-    validate_certs: "no"
+    url: "{{ _openid_config.json.registration_endpoint }}/{{ jupyterhub_iam_client_id }}"
     method: PUT
     status_code: 200
     headers:
-      Authorization: "Bearer {{ iam_token }}"
+      Authorization: "Bearer {{ jupyterhub_iam_token }}"
       Content-Type: application/json
     body_format: json
-    body: "{{ modified_client_info }}"
-    return_content: true
-  register: iam_response
-
-- name: Save client info
-  ansible.builtin.copy:
-    content: "{{ modified_client_info }}"
-    dest: /usr/local/share/dodasts/jupyterhub/cookies/.client-iam.json
-    mode: "0644"
+    body: "{{ _iam_client_payload }}"
+  no_log: true
+  when: >-
+    (_iam_client_get.json.redirect_uris | default([]) | sort)
+    != (_jupyterhub_iam_redirect_uris | sort)
